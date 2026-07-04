@@ -11,6 +11,8 @@ import TrendExplanation from "@/components/TrendExplanation";
 import History from "@/components/History";
 import MacroOutlook from "@/components/MacroOutlook";
 import Faq from "@/components/Faq";
+import AuthStatus from "@/components/AuthStatus";
+import MyNotes from "@/components/MyNotes";
 
 function directionWord(d: Direction): string {
   return d === "up" ? "오르는 중" : d === "down" ? "내리는 중" : "횡보 중";
@@ -110,9 +112,12 @@ export default function Home() {
         <span className="logo">
           <span className="logo-mark">◎</span> Crypto Trend
         </span>
-        <button className="theme-btn" onClick={toggleTheme} aria-label="테마 전환">
-          {theme === "dark" ? "☀︎" : "☾"}
-        </button>
+        <div className="topbar-right">
+          <AuthStatus />
+          <button className="theme-btn" onClick={toggleTheme} aria-label="테마 전환">
+            {theme === "dark" ? "☀︎" : "☾"}
+          </button>
+        </div>
       </header>
 
       <section className="hero">
@@ -181,6 +186,8 @@ export default function Home() {
           <TrendExplanation coin={COINS.eth} stat={ethStat} rangeLabel={range.label} />
         </>
       )}
+
+      <MyNotes />
 
       <History />
 

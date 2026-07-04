@@ -5,3 +5,8 @@ out
 *.log
 .vercel
 next-env.d.ts
+.env
+.env.local
+.env*.local
+.env*
+tsconfig.tsbuildinfo
