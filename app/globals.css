@@ -729,6 +729,56 @@ body {
   font-size: 0.9rem;
 }
 
+/* Community feed (Realtime) */
+.community {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 28px;
+}
+.community .section-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.community-sub {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.community-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.community-item {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.community-nickname {
+  font-weight: 700;
+  color: var(--accent);
+}
+.community-content {
+  flex: 1 1 auto;
+}
+.community-time {
+  width: 100%;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
 /* Responsive */
 @media (max-width: 640px) {
   .summary-grid,

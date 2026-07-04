@@ -1,0 +1,13 @@
+{
+  "name": "Crypto Trend - 비트코인·이더리움 트렌드",
+  "short_name": "Crypto Trend",
+  "description": "비트코인과 이더리움의 실시간 가격 흐름을 한눈에 보는 사이트",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e11",
+  "theme_color": "#0b0e11",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

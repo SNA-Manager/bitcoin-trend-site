@@ -100,9 +100,9 @@ There is no test suite configured in this project.
 
 ## Architecture
 
-This is a Next.js 14 (App Router) single-page site that shows a live BTC/ETH price comparison chart with Korean-language explanatory content. Everything renders under one route (`app/page.tsx`); there is no routing/API layer — all data comes directly from Binance's public REST/WebSocket endpoints from the client.
+This is a Next.js 14 (App Router) site that shows a live BTC/ETH price comparison chart with Korean-language explanatory content, plus a Supabase-backed login and a per-user notes feature. The price/chart side has no routing/API layer — all price data comes directly from Binance's public REST/WebSocket endpoints from the client. The auth/notes side talks directly to Supabase (REST + Auth) from the client too; there are no custom `app/api/*` routes.
 
-**Data flow (`app/page.tsx` → `lib/binance.ts` → `lib/analytics.ts`):**
+**Price/chart data flow (`app/page.tsx` → `lib/binance.ts` → `lib/analytics.ts`):**
 1. `app/page.tsx` holds the range (`RangeKey`: 1d/1w/1mo/1q/1y/5y) and theme in state.
 2. On range change, it calls `fetchCloses("btc"/"eth", range)` from `lib/binance.ts` (Binance REST `klines`) for both coins in parallel. If the request fails (e.g. region-blocked), it falls back to `mockCloses`, a seeded-PRNG deterministic fake series, and flips `source` to `"mock"` (this changes copy/labels in the UI).
 3. When live, `openCloseStream` opens a Binance WebSocket kline stream per coin and patches only the most recent point via `mergeTick` (throttled to ~800ms) — historical points are never refetched on tick.
@@ -119,3 +119,24 @@ This is a Next.js 14 (App Router) single-page site that shows a live BTC/ETH pri
 **Static/presentational sections** (`History.tsx`, `MacroOutlook.tsx`, `Faq.tsx`) are hardcoded Korean copy with no data dependencies — edit their local content arrays directly rather than threading props through.
 
 All UI copy and explanatory text is in Korean; keep new user-facing strings consistent with that.
+
+**Auth (Supabase):**
+- `lib/supabase/client.ts` (`createBrowserClient`) is for Client Components; `lib/supabase/server.ts` (`createServerClient`, async, reads `next/headers` cookies) is for Server Components/Route Handlers. Never share one client type for both — the browser client doesn't have access to the request's cookies.
+- `middleware.ts` runs on every non-static request and calls `supabase.auth.getUser()` to refresh the session cookie. If session handling ever breaks (logged-in state not persisting), check this file first before touching the auth pages.
+- `app/auth/page.tsx` is the single login/signup page (email/password only, mode toggled by local state, not a route param). `components/AuthStatus.tsx` mirrors the current user via `supabase.auth.onAuthStateChange` and renders in the topbar.
+- Env vars: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (safe to expose in the browser — Row Level Security is what actually protects data, not key secrecy). There is currently no `SUPABASE_SERVICE_ROLE_KEY`/secret key configured anywhere in the app — don't add one unless a feature genuinely needs to bypass RLS from a server context, and if you do, it must only ever be read in server-side code, never in a Client Component.
+
+**Per-user data (`market_notes` table, "나의 시황 메모"):**
+- `lib/notes.ts` has `fetchMyNotes()`/`saveMyNote()`, both using the browser Supabase client — `user_id` is always taken from the current session (`supabase.auth.getUser()`), never passed in as a parameter.
+- `components/MyNotes.tsx` is the UI: logged-out state shows a link to `/auth`, otherwise loading/empty/error/list states around the fetch+save calls.
+- The table has Row Level Security enabled with `select`/`insert`/`delete` policies all scoped to `user_id = auth.uid()`. This is the pattern to copy for any future per-user table — enable RLS and scope every policy to `auth.uid()`, or data leaks across accounts.
+- There's no `service_role`-based admin path for this table; if a "see all users' notes" admin view is ever added, it needs its own server-only client and its own RLS policy (or a `security definer` function), not a client-side bypass.
+
+**Public realtime feed (`community_comments` table, "실시간 커뮤니티 코멘트"):**
+- Same `user_id = auth.uid()` pattern as `market_notes`, but SELECT policy is `using (true)` — anyone (including logged-out visitors) can read the feed; only INSERT/DELETE are restricted to the owner. This is the pattern for any future "public read, owned write" table.
+- The table is added to the `supabase_realtime` publication (`alter publication supabase_realtime add table ...`) — a table isn't live-updating just because RLS is set up; it also needs this publication membership, or `.channel(...).on('postgres_changes', ...)` subscriptions will never fire.
+- `components/CommunityFeed.tsx` subscribes once on mount and appends incoming rows by id (guards against double-adding its own just-posted row when the realtime event echoes back). `lib/community.ts` denormalizes a `nickname` (email prefix) onto each row at insert time, since client code can't join to `auth.users` to look up other users' emails through RLS.
+
+**PWA:**
+- `public/manifest.json` + `app/icon.png`/`app/apple-icon.png` (Next.js App Router auto-serves files named exactly this way under `app/`) + `public/icons/icon-192.png`/`icon-512.png` cover installability. `app/layout.tsx`'s `metadata.manifest` links the manifest; `metadata.appleWebApp` covers iOS home-screen behavior.
+- `public/sw.js` is intentionally minimal (install/activate/fetch with no caching logic) — registered client-side by `components/RegisterSW.tsx`. It exists only to satisfy "installable" criteria in stricter browsers; it does not enable offline mode. Adding real offline caching or Push notifications is future work (the class material points at Serwist for that, not a from-scratch service worker).

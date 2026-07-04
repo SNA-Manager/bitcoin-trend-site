@@ -13,6 +13,7 @@ import MacroOutlook from "@/components/MacroOutlook";
 import Faq from "@/components/Faq";
 import AuthStatus from "@/components/AuthStatus";
 import MyNotes from "@/components/MyNotes";
+import CommunityFeed from "@/components/CommunityFeed";
 
 function directionWord(d: Direction): string {
   return d === "up" ? "오르는 중" : d === "down" ? "내리는 중" : "횡보 중";
@@ -188,6 +189,8 @@ export default function Home() {
       )}
 
       <MyNotes />
+
+      <CommunityFeed />
 
       <History />
 

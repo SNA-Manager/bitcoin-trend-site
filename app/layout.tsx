@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import RegisterSW from "@/components/RegisterSW";
 
 export const metadata: Metadata = {
   title: "비트코인, 지금 어디로 가고 있나",
   description:
     "비트코인의 최근 가격 흐름을 한눈에 보고 그 추세가 무슨 의미인지 쉽게 이해하는 사이트.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Crypto Trend",
+  },
 };
 
 export const viewport: Viewport = {
@@ -23,7 +30,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <RegisterSW />
+      </body>
     </html>
   );
 }
