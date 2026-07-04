@@ -63,6 +63,30 @@ body {
   color: var(--flat);
 }
 
+/* Verified banner */
+.verified-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(22, 199, 132, 0.12);
+  border: 1px solid var(--up);
+  color: var(--up);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.verified-close {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
 /* Topbar */
 .topbar {
   display: flex;

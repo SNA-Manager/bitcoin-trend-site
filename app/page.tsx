@@ -33,6 +33,7 @@ export default function Home() {
   const [btcCloses, setBtcCloses] = useState<ClosePoint[]>([]);
   const [ethCloses, setEthCloses] = useState<ClosePoint[]>([]);
   const [source, setSource] = useState<DataSource>("live");
+  const [justVerified, setJustVerified] = useState(false);
   const tickRef = useRef<Record<CoinId, number>>({ btc: 0, eth: 0 });
 
   const range = rangeByKey(rangeKey);
@@ -40,6 +41,15 @@ export default function Home() {
   useEffect(() => {
     const current = (document.documentElement.dataset.theme as "light" | "dark") || "dark";
     setTheme(current);
+  }, []);
+
+  // 이메일 인증 콜백에서 돌아온 직후라면 완료 배너를 잠깐 보여준다.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("verified") === "1") {
+      setJustVerified(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
   }, []);
 
   function toggleTheme() {
@@ -120,6 +130,15 @@ export default function Home() {
           </button>
         </div>
       </header>
+
+      {justVerified && (
+        <p className="verified-banner">
+          ✅ 이메일 인증이 완료됐어요!{" "}
+          <button className="verified-close" onClick={() => setJustVerified(false)} aria-label="닫기">
+            ×
+          </button>
+        </p>
+      )}
 
       <section className="hero">
         <p className="eyebrow">
