@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { fetchComments, postComment, type CommunityComment } from "@/lib/community";
+import PushToggle from "@/components/PushToggle";
 
 export default function CommunityFeed() {
   const supabase = createClient();
@@ -61,10 +62,17 @@ export default function CommunityFeed() {
     setPosting(true);
     setError(null);
     try {
-      await postComment(input.trim());
+      const saved = await postComment(input.trim());
       setInput("");
       // 실시간 구독이 곧 이 코멘트를 다시 내려주지만, 지연 없이 바로 보여주기 위해 낙관적으로는 추가하지 않는다.
       // (구독이 몇백ms 안에 도착하므로 별도 처리 없이도 자연스럽다.)
+
+      // 알림 발송은 실패해도 댓글 작성 자체를 막지 않는다.
+      fetch("/api/notify-comment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: saved.content, nickname: saved.nickname, authorId: user.id }),
+      }).catch(() => {});
     } catch {
       setError("전송에 실패했어요. 다시 시도해 주세요.");
     } finally {
@@ -101,7 +109,9 @@ export default function CommunityFeed() {
       {error && <p className="auth-error">{error}</p>}
 
       {user ? (
-        <form className="notes-form" onSubmit={handleSubmit}>
+        <>
+          <PushToggle />
+          <form className="notes-form" onSubmit={handleSubmit}>
           <input
             className="notes-input"
             placeholder="지금 시황에 대해 한마디 남겨보세요"
@@ -112,7 +122,8 @@ export default function CommunityFeed() {
           <button className="notes-save-btn" type="submit" disabled={posting || !input.trim()}>
             {posting ? "전송 중…" : "전송"}
           </button>
-        </form>
+          </form>
+        </>
       ) : (
         <p className="notes-locked">
           로그인하면 댓글을 남길 수 있어요. <a href="/auth">로그인하기</a>

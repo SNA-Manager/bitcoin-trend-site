@@ -778,6 +778,9 @@ body {
   color: var(--text-dim);
   font-size: 0.72rem;
 }
+.push-toggle {
+  margin-bottom: 10px;
+}
 
 /* Responsive */
 @media (max-width: 640px) {
